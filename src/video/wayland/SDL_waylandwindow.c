@@ -1444,6 +1444,7 @@ static void decoration_frame_configure(struct libdecor_frame *frame,
     }
 
     // Store the new state.
+    const bool active_changed = (wind->active != active);
     const bool started_resize = !wind->resizing && resizing;
     wind->last_configure.width = width;
     wind->last_configure.height = height;
@@ -1470,6 +1471,10 @@ static void decoration_frame_configure(struct libdecor_frame *frame,
         wind->wm_caps |= caps & LIBDECOR_WM_CAPABILITIES_MINIMIZE ? WAYLAND_WM_CAPS_MINIMIZE : 0;
     }
 #endif
+
+    if (active_changed) {
+        SDL_SendWindowEvent(window, SDL_EVENT_WINDOW_EXPOSED, 0, 0);
+    }
 
     if (!wind->resizing || started_resize) {
         /* Calculate the new window geometry and commit the changes on the libdecor side.
